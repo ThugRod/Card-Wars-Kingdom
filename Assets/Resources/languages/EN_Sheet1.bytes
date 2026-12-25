@@ -1372,7 +1372,7 @@ Save</entry>
 <entry name="!!SWAMP_0028_NAME">Bone Amulet</entry>
 <entry name="!!USE">Use</entry>
 <entry name="!!QB_CREATURES">1.5x Creature Drops</entry>
-<entry name="!!HELP">Help</entry>
+<entry name="!!HELP">Manual</entry>
 <entry name="!!Shepard_Base_NAME">Fairy Shepherd</entry>
 <entry name="!!NAME">Name:</entry>
 <entry name="!!GLB_1000_PlayCards_NAME">Card Master 6</entry>
@@ -3243,6 +3243,8 @@ Then when you get a chance, please enter the following Friend Redeem Code [ {0} 
 <entry name="Stats"></entry>
 <entry name="!!YES">Yes</entry>
 <entry name="!!GLB_100_KillCreatures_NAME">Creature Devastator 4</entry>
+<entry name="!!BUY_CARDBACK_PROMPT">Unlock this card back for &lt;val1&gt;?</entry>
+<entry name="!!BUY_CARDBACK_PROMPT_CANT_AFFORD">You don&apos;t have enough Gems to unlock this card back.</entry>
 <entry name="!!BUY_SKIN_PROMPT">Unlock this Hero skin for &lt;val1&gt;?</entry>
 <entry name="!!CONFIRM_OVERWRITE_CLOUD_SAVE">You can only have one savegame in the cloud at a time.  Do you want to overwrite your existing savegame?</entry>
 <entry name="!!KEYWORD_DESC_DIRECTDAMAGEIMMUNE">Takes no damage from direct damage effects.</entry>

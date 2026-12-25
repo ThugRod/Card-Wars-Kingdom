@@ -1,0 +1,110 @@
+[
+	{
+		"Title": "Your First Battles",
+		"Body": "Tap Battles in town, pick a challenger and tap Play. Each battle costs some Hearts.\n\nYour first two wins each raise your Rank. Ranking up opens new buildings, gives you more Hearts and lets you field a heavier team."
+	},
+	{
+		"Title": "Moving Your Profile",
+		"Body": "Your profile lives on the server under your User ID.\n\nOn the old install, open Settings > Account and tap Copy User ID. On the new one, choose \"I Have an ID\" at the first start, or tap Copy User ID and then Switch.\n\nKeep your ID private: anyone who has it can open your profile. Profiles are tied to one device, so moving to a different phone or PC may need the Card Wars Kingdom team to unlock it."
+	},
+	{
+		"Title": "How to Win",
+		"Body": "You and your opponent take turns battling with your Creatures. You win when all of the opponent's Creatures on the board are defeated.\n\nTap any Creature during a battle to see its stats, cards and effects."
+	},
+	{
+		"Title": "Your Turn",
+		"Body": "Drag Creatures from your hand to the battlefield, attack, and play cards for as long as you have [D9C2FF]Energy[-]. Then press the button to end your turn.\n\nEnergy refills every turn and grows by 1, up to 10. You can have 4 Creatures on the board. When one falls, bring in the next."
+	},
+	{
+		"Title": "Drag Attacks",
+		"Body": "Drag one of your Creatures onto an enemy to do a [FFC04D]Drag Attack[-]. It costs Energy, and its damage comes from Strength.\n\nEach Drag Attack also draws a card from the attacking Creature's own set, so attacking is how you fill your hand."
+	},
+	{
+		"Title": "Cards",
+		"Body": "Cards cast spells, use abilities and trigger bigger attacks. You start with a few random ones and draw more with Drag Attacks.\n\nTap a card to look closer, then tap its words to learn what they mean. Drag it onto a target to play it."
+	},
+	{
+		"Title": "Creature Stats",
+		"Body": "[FFC04D]Strength[-]: damage from Drag Attacks.\n[FFC04D]Magic[-]: damage from Magic Attacks, which come from cards.\n[FFC04D]Health[-]: how much damage it can take.\n[FFC04D]Critical[-]: the chance of a critical hit, which does 1.5x damage."
+	},
+	{
+		"Title": "Floop Cards",
+		"Body": "The Floop Meter under your portrait fills as you play cards. When it's full, you get one of your Hero's [FFC04D]Floop Cards[-].\n\nEvery Hero has their own set, so your Hero changes how your team plays."
+	},
+	{
+		"Title": "Landscapes 1",
+		"Body": "A Landscape gives a Creature a strength and a weakness. A Creature can only have one at a time.\n\n[ECEE2F]Cornfields[-]: Drag Attacks hit twice, but it can't draw cards.\n[A8D8FF]Blue Plains[-]: 1 extra Energy each turn, but you lose 10% of your Floop Meter each turn."
+	},
+	{
+		"Title": "Landscapes 2",
+		"Body": "[F2CFA6]Sandylands[-]: deals 5% damage to the whole enemy team each turn, but this Creature is always critically hit.\n[A6E86F]Useless Swamp[-]: attackers are blinded and poisoned, but Drag Attacks cost 1 more Energy.\n[FFB0C4]Nicelands[-]: heals 10% health each turn, but it can't choose its targets."
+	},
+	{
+		"Title": "Helpful Effects",
+		"Body": "Attack Up: stronger next attack.\nDefense Up: takes less damage.\nShield: absorbs the next hit.\nHaste: Drag Attacks cost 1 less.\nBulls-Eye: next attack is critical.\nLife Leech: heals from damage dealt.\nThorns: returns damage.\nCounterattack: hits back when attacked.\nHeroic: enemies must target this Creature.\nGift Card: next Drag Attack draws extra cards."
+	},
+	{
+		"Title": "Harmful Effects",
+		"Body": "Attack Down: does less damage.\nPoison: takes damage every turn.\nSlow: Drag Attacks cost 1 more.\nBlind: next attack misses.\nChill: can't act.\nSilence: can't have cards played on it.\nParalyze: passive is disabled.\nMorph: 25% attack and magic.\nBlock Card: next Drag Attack draws no card.\nBerserk: attacks by itself at the start of your turn."
+	},
+	{
+		"Title": "Elements",
+		"Body": "Every Creature has an element, shown by its color.\n\n[ECEE2F]Corn[-]: massive Drag Attacks.\n[A8D8FF]Blue Plains[-]: steals Energy, strong Magic Attacks.\n[FFB0C4]Nicelands[-]: healing and boosts for teammates.\n[A6E86F]Useless Swamp[-]: crippling effects and damage over time.\n[F2CFA6]Sandylands[-]: takes hits and returns the damage."
+	},
+	{
+		"Title": "Building a Team",
+		"Body": "Tap Team in town to choose your five Creatures and your Hero.\n\nEach Creature has a weight, and your Rank sets the most Team Weight you can carry. If you go over, swap in lighter Creatures or rank up.\n\nYou can keep several teams and switch between them before a battle."
+	},
+	{
+		"Title": "Extra Cards",
+		"Body": "Each Creature comes with 5 preset cards. Once extra card slots open, you can add cards of your own in the Team screen.\n\nAwakened Creatures get 2 more slots. Extra cards add to your Team Weight."
+	},
+	{
+		"Title": "Getting Creatures",
+		"Body": "Dig up chests in the Treasure Cave, or win them in battle: defeated Creatures sometimes drop chests.\n\nSell the ones you don't need to Choose Goose, or use them in the Lab. The Museum shows which Creatures you've found."
+	},
+	{
+		"Title": "Lab: Power-Up",
+		"Body": "Feed Cake to a Creature to give it XP and raise its level.\n\nCake of the same color as the Creature gives 1.5x XP. No Cake? Feed it Creatures you don't use."
+	},
+	{
+		"Title": "Lab: Enhance",
+		"Body": "A Creature at its maximum level can be enhanced with the right ingredients and some Coins.\n\nIt gains a star, and with it a higher maximum level."
+	},
+	{
+		"Title": "Lab: Awaken",
+		"Body": "Awakening costs 5 shards that match the Creature. It brings better stats, 2 more card slots and a [FFC04D]passive[-]: a power that works without being activated.\n\nShort on shards? Break extra Creatures down into shards in the Lab."
+	},
+	{
+		"Title": "Hearts",
+		"Body": "Battles and Adventures cost Hearts. They refill over time, and you can refill them right away in the Store.\n\nA higher Rank raises the number you can hold."
+	},
+	{
+		"Title": "Losing a Battle",
+		"Body": "If all your Creatures are defeated, you can spend Gems to revive them and pick up where you left off.\n\nIf you don't, you start the battle over and lose the loot you collected in it. Your first defeat comes with the Gems for one revive."
+	},
+	{
+		"Title": "Dungeons",
+		"Body": "Dungeons are special battles with their own challenges and rewards, and they're only open for a limited time, so check back often.\n\nA Dungeon Map gives you one try at a special dungeon. You can find Maps on Adventures."
+	},
+	{
+		"Title": "Adventures",
+		"Body": "Send Creatures you aren't using on Adventures to gather rewards. They can't battle until they're back, but you can cancel to bring them home.\n\nHigher levels and the class an Adventure favors improve the chance of success. You still get something if it fails."
+	},
+	{
+		"Title": "Heroes and Outfits",
+		"Body": "Hire Heroes in the Store and choose who leads each team in the Team screen. Each Hero has their own Floop Cards, so try a few.\n\nThe Store also sells outfits, which change how your Hero looks."
+	},
+	{
+		"Title": "Friends and Helpers",
+		"Body": "The Post Office is where you get mail, add friends and choose the Creature you lend to others.\n\nYou can borrow a helper Creature for a battle. You and its owner both earn Wishbones for it."
+	},
+	{
+		"Title": "Multiplayer Rules",
+		"Body": "Ranked Matches pit you against players around the world. You can also challenge a friend.\n\nThe battle rules are the same as in single player. Both players need the same version of the game, so update when a new one comes out."
+	},
+	{
+		"Title": "Multiplayer Rewards",
+		"Body": "Climb the leaderboard in Ranked Matches and claim rewards at each new rank you reach.\n\nWhen a season ends, everyone drops back down the ranks and can win the rewards again."
+	}
+]
