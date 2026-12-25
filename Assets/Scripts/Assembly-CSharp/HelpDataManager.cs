@@ -1,4 +1,7 @@
+using System.Collections.Generic;
 using System.IO;
+using MiniJSON;
+using UnityEngine;
 
 public class HelpDataManager : DataManager<HelpEntry>
 {
@@ -20,5 +23,12 @@ public class HelpDataManager : DataManager<HelpEntry>
 	public HelpDataManager(string path)
 	{
 		base.FilePath = path;
+	}
+
+	/// The English manual ships with the game (Resources/GameManual). Other languages keep the server's translated help.
+	protected override void ParseRows(List<object> jlist)
+	{
+		TextAsset manual = (Language.CurrentLanguage() != LanguageCode.EN) ? null : Resources.Load<TextAsset>("GameManual/db_Help");
+		base.ParseRows((manual == null) ? jlist : ((List<object>)Json.Deserialize(manual.text)));
 	}
 }

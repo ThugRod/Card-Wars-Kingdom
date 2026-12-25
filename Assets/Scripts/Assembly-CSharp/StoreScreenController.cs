@@ -104,7 +104,7 @@ public class StoreScreenController : Singleton<StoreScreenController>
 
 	public UIStreamingGrid SkinGrid;
 
-	private UIStreamingGridDataSource<LeaderData> mSkinGridDataSource = new UIStreamingGridDataSource<LeaderData>();
+	private UIStreamingGridDataSource<object> mSkinGridDataSource = new UIStreamingGridDataSource<object>();
 
 	public UIGrid CustomizationPurchaseGrid;
 
@@ -157,13 +157,15 @@ public class StoreScreenController : Singleton<StoreScreenController>
 
 	private LeaderData mHighlightedSkin;
 
+	private CardBackData mHighlightedCardBack;
+
 	private float mDisplayedHardCurrency;
 
 	private float mHardCurrencyTickRate;
 
 	private List<LeaderData> mHeroList;
 
-	private List<LeaderData> mSkinList;
+	private List<object> mSkinList;
 
 	private bool mWaitForUpsight;
 
@@ -271,9 +273,17 @@ public class StoreScreenController : Singleton<StoreScreenController>
 			{
 				PopulateSkin(mHighlightedSkin);
 			}
+			else if (mHighlightedCardBack != null)
+			{
+				PopulateCardBack(mHighlightedCardBack);
+			}
+			else if (mSkinList[0] is CardBackData)
+			{
+				PopulateCardBack((CardBackData)mSkinList[0]);
+			}
 			else
 			{
-				PopulateSkin(SkinGrid.transform.GetChild(0).GetComponent<StoreHeroPrefab>().Leader);
+				PopulateSkin((LeaderData)mSkinList[0]);
 			}
 		}
 		if (DetachedSingleton<SceneFlowManager>.Instance.InFrontEnd())
@@ -316,7 +326,14 @@ public class StoreScreenController : Singleton<StoreScreenController>
 
 	private void PopulateSkinList()
 	{
-		mSkinList = new List<LeaderData>();
+		mSkinList = new List<object>();
+		foreach (CardBackData cardBack in CardBackDataManager.Instance.GetDatabase())
+		{
+			if (cardBack != CardBackDataManager.DefaultData)
+			{
+				mSkinList.Add(cardBack);
+			}
+		}
 		foreach (LeaderData mHero in mHeroList)
 		{
 			if (mHero == null)
@@ -1082,10 +1099,41 @@ private void PopulateLeader(LeaderData leader)
 		PopulateSkin(skinTile.Leader);
 	}
 
+	public void OnCardBackClicked(CardBackData cardBack)
+	{
+		PopulateCardBack(cardBack);
+	}
+
+	public static int CardBackWidth(int height)
+	{
+		return height * 120 / 175;
+	}
+
+	private void PopulateCardBack(CardBackData cardBack)
+	{
+		mHighlightedSkin = null;
+		mHighlightedCardBack = cardBack;
+		SkinName.text = cardBack.Name;
+		SkinImage.width = CardBackWidth(SkinImage.height);
+		SkinImage.StreamingInTexture = null;
+		SkinImage.ReplaceTexture(cardBack.TextureUI);
+		bool owned = cardBack.Owned;
+		bool equipped = Singleton<PlayerInfoScript>.Instance.SaveData.SelectedCardBack == cardBack;
+		SkinEquippedParent.SetActive(equipped);
+		BuySkinButton.SetActive(!equipped);
+		SkinCost.transform.SetParentActive(!owned);
+		SkinCost.text = cardBack.BuyCost.ToString();
+		SkinButtonLabel.transform.SetParentActive(owned && !equipped);
+		SkinButtonLabel.text = KFFLocalization.Get("!!EQUIP");
+		mSkinGridDataSource.RepopulateObjects();
+	}
+
 	private void PopulateSkin(LeaderData skin)
 	{
 		mHighlightedSkin = skin;
+		mHighlightedCardBack = null;
 		SkinName.text = skin.Name;
+		SkinImage.width = SkinImage.height;
 		Singleton<SLOTResourceManager>.Instance.QueueUITextureLoad(skin.PortraitTexture, "FTUEBundle", "UI/UI/LoadingPlaceholder", SkinImage);
 		SkinCost.transform.SetParentActive(false);
 		SkinButtonLabel.transform.SetParentActive(false);
@@ -1125,6 +1173,20 @@ private void PopulateLeader(LeaderData leader)
 
 	public void OnClickSkinButton()
 	{
+		if (mHighlightedCardBack != null)
+		{
+			if (mHighlightedCardBack.Owned)
+			{
+				Singleton<PlayerInfoScript>.Instance.SaveData.SelectedCardBack = mHighlightedCardBack;
+				Singleton<PlayerInfoScript>.Instance.Save();
+				PopulateCardBack(mHighlightedCardBack);
+			}
+			else
+			{
+				Singleton<SimplePopupController>.Instance.ShowCustomizationPurchasePrompt(KFFLocalization.Get("!!BUY_CARDBACK_PROMPT"), KFFLocalization.Get("!!BUY_CARDBACK_PROMPT_CANT_AFFORD"), mHighlightedCardBack.BuyCost, ConfirmSkinPurchase, false);
+			}
+			return;
+		}
 		LeaderItem leaderItem = Singleton<PlayerInfoScript>.Instance.GetLeaderItem(mHighlightedSkin.SkinParentLeader);
 		if (leaderItem != null)
 		{
@@ -1159,10 +1221,27 @@ private void PopulateLeader(LeaderData leader)
 				mWaitForUserAction = true;
 				mUserActionProceed = NextAction.WAITING;
 				Singleton<BusyIconPanelController>.Instance.Show();
-				Singleton<PlayerInfoScript>.Instance.SaveData.ConsumeHardCurrency2(MiscParams.StaminaRefillCost, "skin purchase", UserActionCallback);
-				mNextFunction = SkinPurchaseExecute;
+				if (mHighlightedCardBack != null)
+				{
+					mNextFunction = CardBackPurchaseExecute;
+					Singleton<PlayerInfoScript>.Instance.SaveData.ConsumeHardCurrency2(mHighlightedCardBack.BuyCost, "card back purchase", UserActionCallback);
+				}
+				else
+				{
+					mNextFunction = SkinPurchaseExecute;
+					Singleton<PlayerInfoScript>.Instance.SaveData.ConsumeHardCurrency2(mHighlightedSkin.SkinBuyCost, "skin purchase", UserActionCallback);
+				}
 			}
 		});
+	}
+
+	private void CardBackPurchaseExecute()
+	{
+		PlayerSaveData saveData = Singleton<PlayerInfoScript>.Instance.SaveData;
+		saveData.UnlockedCardBacks.Add(mHighlightedCardBack);
+		saveData.SelectedCardBack = mHighlightedCardBack;
+		Singleton<PlayerInfoScript>.Instance.Save();
+		PopulateCardBack(mHighlightedCardBack);
 	}
 
 	private void SkinPurchaseExecute()
@@ -1178,6 +1257,11 @@ private void PopulateLeader(LeaderData leader)
 	public bool IsHeroHighlighted(LeaderData leader)
 	{
 		return mHighlightedLeader == leader;
+	}
+
+	public bool IsCardBackHighlighted(CardBackData cardBack)
+	{
+		return mHighlightedCardBack == cardBack;
 	}
 
 	public bool IsSkinHighlighted(LeaderData skin)

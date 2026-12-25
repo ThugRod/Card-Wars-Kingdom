@@ -136,6 +136,9 @@ public class DWGame : Singleton<DWGame>
 			yield return null;
 		}
 		yield return StartCoroutine(Singleton<AIManager>.Instance.CreatePool());
+		// These are static, so an attack or card left unfinished in the last battle would carry into this one.
+		AttackProgress.Attacks.Clear();
+		CardProgress.Instance.State = CardState.Idle;
 		MasterBoardState = BoardState.Create();
 		IsAwakeDone = true;
 	}
@@ -1231,10 +1234,8 @@ public class DWGame : Singleton<DWGame>
 			}
 			OffsetCharacterObject(offsetX: (i != 0) ? (0f - CurrentCharacter.CharacterOffsetX) : CurrentCharacter.CharacterOffsetX, offsetY: CurrentCharacter.CharacterOffsetY, tr: tr, chair: NewCharacter.transform);
 			Singleton<DWBattleLane>.Instance.StoreCharacterObj(i, NewCharacter);
-			if (i == 1)
-			{
-				NewCharacter.ChangeLayer(LayerMask.NameToLayer("PIP2"));
-			}
+			// The portrait cameras only show these layers, whatever layer the hero prefab was saved with.
+			NewCharacter.ChangeLayer(LayerMask.NameToLayer((i != 0) ? "PIP2" : "PIP"));
 			Animator anim = NewCharacter.GetComponent<Animator>();
 			Singleton<CharacterAnimController>.Instance.AddPlayer(anim);
 			Singleton<CharacterAnimController>.Instance.playerData[i] = CurrentCharacter;

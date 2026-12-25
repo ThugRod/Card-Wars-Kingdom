@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 
 public class LeaderDataManager : DataManager<LeaderData>
@@ -20,5 +21,10 @@ public class LeaderDataManager : DataManager<LeaderData>
 	public LeaderDataManager(string path)
 	{
 		base.FilePath = path;
+	}
+
+	protected override void ParseRows(List<object> jlist)
+	{
+		base.ParseRows(BundledData.Merge(jlist, "db_Leaders"));
 	}
 }

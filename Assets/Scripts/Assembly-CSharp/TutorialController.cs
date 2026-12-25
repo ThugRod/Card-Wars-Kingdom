@@ -696,6 +696,173 @@ public class TutorialController : Singleton<TutorialController>
 		}
 	}
 
+	private const int STARTER_TEAMS = 3;
+
+	private const string TEAM_CHOICE_BLOCK = "Q2";
+
+	/// Tutorials that also handed out items. They stay incomplete until SetUpPlayer has given those items.
+	private static readonly string[] mGiftBlocks = new string[6] { "XpFusion", "CardEquip", "Enhance", "Evo", "BuyHero", "Revive" };
+
+	/// The guided tutorials are replaced by the manual (Settings > Manual), so mark them done for every profile.
+	/// What they did besides teaching happens in SetUpPlayer and GiveFirstRevive.
+	public void RetireTutorials()
+	{
+		bool chooseTeam = NeedsTeamChoice();
+		foreach (TutorialState state in TutorialDataManager.Instance.GetDatabase())
+		{
+			if (state.Block == string.Empty || Array.IndexOf(mGiftBlocks, state.Block) != -1 || (chooseTeam && state.Block == TEAM_CHOICE_BLOCK))
+			{
+				continue;
+			}
+			TutorialDataManager.TutorialBlock block = TutorialDataManager.Instance.GetBlock(state.Block);
+			if (block != null)
+			{
+				block.Completed = true;
+			}
+		}
+	}
+
+	private bool NeedsTeamChoice()
+	{
+		PlayerSaveData saveData = Singleton<PlayerInfoScript>.Instance.SaveData;
+		if (IsBlockComplete(TEAM_CHOICE_BLOCK) || saveData.TopCompletedQuestId > 0 || saveData.Loadouts.Count < STARTER_TEAMS)
+		{
+			return false;
+		}
+		for (int i = 0; i < STARTER_TEAMS; i++)
+		{
+			if (!saveData.Loadouts[i].CreatureSet.Exists((InventorySlotItem m) => m != null))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/// Runs each time the town opens: name and starter team for new players, then the items that go with newly unlocked features.
+	public IEnumerator SetUpPlayer()
+	{
+		PlayerInfoScript player = Singleton<PlayerInfoScript>.Instance;
+		bool changed = false;
+		if (string.IsNullOrEmpty(player.SaveData.MultiplayerPlayerName))
+		{
+			yield return StartCoroutine(NameEntryCo());
+			yield return null;
+		}
+		if (NeedsTeamChoice())
+		{
+			yield return StartCoroutine(ChooseStarterTeam());
+			TutorialDataManager.Instance.GetBlock(TEAM_CHOICE_BLOCK).Completed = true;
+			changed = true;
+			player.Save();
+			yield return null;
+			yield return StartCoroutine(ShowMessageCoroutine("Ready to Play!", "Tap Battles to start your first battle. If you'd like to learn the rules first, open Settings and tap Manual. It's there whenever you need it."));
+		}
+		if (player.IsFeatureUnlocked("TBuilding_Gacha") && !player.IsFeatureUnlocked("TBuilding_Store"))
+		{
+			player.UnlockFeature("TBuilding_Store");
+			Singleton<TownController>.Instance.RefreshLockedBuildingEffect();
+			Singleton<TownHudController>.Instance.RefreshBuildingLocks();
+			changed = true;
+		}
+		foreach (string blockId in mGiftBlocks)
+		{
+			TutorialDataManager.TutorialBlock block = TutorialDataManager.Instance.GetBlock(blockId);
+			if (block == null || block.Completed)
+			{
+				continue;
+			}
+			string feature = TutorialDataManager.Instance.GetData(block.StartState).Trigger;
+			if (feature == string.Empty || !player.IsFeatureUnlocked(feature))
+			{
+				continue;
+			}
+			string message = GiveUnlockItems(blockId);
+			if (message == null)
+			{
+				continue;
+			}
+			block.Completed = true;
+			changed = true;
+			yield return null;
+			yield return StartCoroutine(ShowMessageCoroutine("New Feature!", message));
+		}
+		if (changed)
+		{
+			player.Save();
+			Singleton<TownHudController>.Instance.PopulatePlayerInfo();
+		}
+	}
+
+	/// Returns what to tell the player, or null if the items can't be given yet.
+	private string GiveUnlockItems(string blockId)
+	{
+		PlayerSaveData saveData = Singleton<PlayerInfoScript>.Instance.SaveData;
+		InventorySlotItem best = saveData.GetBestCreature();
+		if (best == null)
+		{
+			return null;
+		}
+		switch (blockId)
+		{
+		case "XpFusion":
+			AddCreaturesForFusion();
+			return "PB's Lab is open! Here's some cake and coins to power up your first Creature.";
+		case "CardEquip":
+			AddCardToEquip(best.Creature.Faction);
+			return "You can now add extra cards to your Creatures in the Team screen. Here's one to start with!";
+		case "Enhance":
+			AddMaterialsForEnhance();
+			return "You can now enhance Creatures in the Lab. One of yours is at its maximum level, with the ingredients and coins to enhance it!";
+		case "Evo":
+			AddMaterialsForEvo();
+			return "You can now awaken Creatures in the Lab. Here's a Creature that's ready for it, with the shards and coins you need!";
+		case "BuyHero":
+			AddHeroBuyHardCurrency();
+			return "You can now hire Heroes in the Store. Here are enough Gems to hire " + MiscParams.TutorialHero.Name + ", or save them for someone else!";
+		}
+		return null;
+	}
+
+	/// The first defeat comes with enough Gems to revive.
+	public void GiveFirstRevive()
+	{
+		TutorialDataManager.Instance.GetBlock("Revive").Completed = true;
+		AddReviveHardCurrency();
+		Singleton<SimplePopupController>.Instance.ShowMessage("Don't Give Up!", "Your Creatures were defeated, but you can spend Gems to revive them and keep your loot. This first one is on us!");
+	}
+
+	private IEnumerator ChooseStarterTeam()
+	{
+		string[] names = new string[STARTER_TEAMS] { "Corn Team", "Blue Plains Team", "Nicelands Team" };
+		string[] descriptions = new string[STARTER_TEAMS] { "Heavy hitters that crush opponents with massive Drag Attacks.", "Steals Energy and strikes with powerful Magic Attacks.", "Outlasts its foes with healing and boosts for teammates." };
+		int team = 0;
+		bool chosen = false;
+		while (!chosen)
+		{
+			bool open = true;
+			Singleton<SimplePopupController>.Instance.ShowPrompt(names[team], "Choose your starting team.\n\n" + descriptions[team], delegate
+			{
+				chosen = true;
+				open = false;
+			}, delegate
+			{
+				open = false;
+			}, "Choose", "Next Team");
+			while (open)
+			{
+				yield return null;
+			}
+			yield return null;
+			if (!chosen)
+			{
+				team = (team + 1) % STARTER_TEAMS;
+			}
+		}
+		Singleton<PlayerInfoScript>.Instance.SaveData.SelectedLoadout = team;
+		RemoveUnchosenTeam();
+	}
+
 	public bool CheckTutorialTriggers()
 	{
 		if (!IsBlockComplete("Q1") && Singleton<PlayerInfoScript>.Instance.SaveData.TopCompletedQuestId >= 1)
@@ -1794,27 +1961,27 @@ public class TutorialController : Singleton<TutorialController>
 
 	private void RemoveUnchosenTeam()
 	{
-		Loadout loadout = Singleton<PlayerInfoScript>.Instance.SaveData.Loadouts[Singleton<PlayerInfoScript>.Instance.SaveData.SelectedLoadout];
-		Singleton<PlayerInfoScript>.Instance.SaveData.ClearInventory();
+		PlayerSaveData saveData = Singleton<PlayerInfoScript>.Instance.SaveData;
+		InventorySlotItem[] chosen = saveData.Loadouts[saveData.SelectedLoadout].CreatureSet.ToArray();
+		saveData.ClearInventory();
+		for (int i = 0; i < STARTER_TEAMS; i++)
+		{
+			for (int j = 0; j < saveData.Loadouts[i].CreatureSet.Count; j++)
+			{
+				saveData.Loadouts[i].CreatureSet[j] = null;
+			}
+		}
 		int num = 0;
-		foreach (InventorySlotItem item in loadout.CreatureSet)
+		foreach (InventorySlotItem item in chosen)
 		{
 			if (item != null)
 			{
-				Singleton<PlayerInfoScript>.Instance.SaveData.AddCreature(item.Creature);
-				Singleton<PlayerInfoScript>.Instance.SaveData.Loadouts[0].CreatureSet[num] = item;
+				saveData.Loadouts[0].CreatureSet[num] = saveData.AddCreature(item.Creature);
 				num++;
 			}
 		}
-		for (num = 0; num < Singleton<PlayerInfoScript>.Instance.SaveData.Loadouts[1].CreatureSet.Count; num++)
-		{
-			Singleton<PlayerInfoScript>.Instance.SaveData.Loadouts[1].CreatureSet[num] = null;
-		}
-		for (num = 0; num < Singleton<PlayerInfoScript>.Instance.SaveData.Loadouts[2].CreatureSet.Count; num++)
-		{
-			Singleton<PlayerInfoScript>.Instance.SaveData.Loadouts[2].CreatureSet[num] = null;
-		}
-		Singleton<PlayerInfoScript>.Instance.SaveData.SelectedLoadout = 0;
+		saveData.SelectedLoadout = 0;
+		Singleton<PlayerInfoScript>.Instance.SetDefaultHelperCreature();
 	}
 
 	private void AddHeroBuyHardCurrency()
@@ -1834,14 +2001,16 @@ public class TutorialController : Singleton<TutorialController>
 
 	private void NameEntry()
 	{
+		StartCoroutine(NameEntryStep());
+	}
+
+	private IEnumerator NameEntryStep()
+	{
 		if (string.IsNullOrEmpty(Singleton<PlayerInfoScript>.Instance.SaveData.MultiplayerPlayerName))
 		{
-			StartCoroutine(NameEntryCo());
+			yield return StartCoroutine(NameEntryCo());
 		}
-		else
-		{
-			AdvanceTutorialState();
-		}
+		AdvanceTutorialState();
 	}
 
 	private IEnumerator NameEntryCo()
@@ -1910,7 +2079,6 @@ public class TutorialController : Singleton<TutorialController>
 			yield return StartCoroutine(ShowMessageCoroutine(string.Empty, KFFLocalization.Get("!!MP_CREATE_ERROR_MESSAGE")));
 		}
 		Singleton<PlayerInfoScript>.Instance.Save();
-		AdvanceTutorialState();
 	}
 
 	private bool IsValidPlayerName(string name)

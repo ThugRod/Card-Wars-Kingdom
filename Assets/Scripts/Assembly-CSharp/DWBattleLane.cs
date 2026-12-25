@@ -768,7 +768,11 @@ public class DWBattleLane : Singleton<DWBattleLane>
 				}
 				break;
 			}
-			KFFRandom.Seed = CurrentChoice2.Seed;
+			// 0 means the end of turn came without a seed (an older version): keep the current random state.
+			if (!CurrentChoice2.EndTurn || CurrentChoice2.Seed != 0)
+			{
+				KFFRandom.Seed = CurrentChoice2.Seed;
+			}
 			if (CurrentChoice2.EndTurn)
 			{
 				break;

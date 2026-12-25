@@ -25,6 +25,8 @@ public class DWBattleLootObject : MonoBehaviour
 
 	private GameObject mAdditionalVFXObj;
 
+	private bool mCollected;
+
 	public bool SpawnAdditionalVFX = true;
 
 	public GameObject ExtraSparkleFX;
@@ -50,6 +52,12 @@ public class DWBattleLootObject : MonoBehaviour
 
 	private void OnClick()
 	{
+		// it can be tapped again while it flies away; collecting it twice would skip the next one
+		if (mCollected)
+		{
+			return;
+		}
+		mCollected = true;
 		GetComponent<Collider>().enabled = false;
 		TriggerLootFly();
 		RemoveAdditionalVFX();

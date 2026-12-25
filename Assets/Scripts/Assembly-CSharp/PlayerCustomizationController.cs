@@ -82,6 +82,8 @@ public class PlayerCustomizationController : Singleton<PlayerCustomizationContro
 
 	private LeaderData mBuyingSkin;
 
+	private CardBackData mBuyingCardBack;
+
 	private CloseCallback mCloseCallback;
 
 	private bool mWaitForUserAction;
@@ -202,6 +204,7 @@ public class PlayerCustomizationController : Singleton<PlayerCustomizationContro
 	private void RefreshCardBacks(bool inShouldResetScrollView)
 	{
 		List<CardBackData> list = Singleton<PlayerInfoScript>.Instance.SaveData.UnlockedCardBacks.Copy();
+		list.AddRange(CardBackDataManager.Instance.GetDatabase().FindAll((CardBackData m) => !m.Owned));
 		while (list.Count < 5)
 		{
 			list.Add(null);
@@ -217,11 +220,35 @@ public class PlayerCustomizationController : Singleton<PlayerCustomizationContro
 
 	public void OnClickCardBackEntry(CardBackListEntry entry)
 	{
+		if (!entry.Data.Owned)
+		{
+			mBuyingCardBack = entry.Data;
+			Singleton<SimplePopupController>.Instance.ShowCustomizationPurchasePrompt(KFFLocalization.Get("!!BUY_CARDBACK_PROMPT"), KFFLocalization.Get("!!BUY_CARDBACK_PROMPT_CANT_AFFORD"), mBuyingCardBack.BuyCost, ConfirmCardBackPurchase);
+			return;
+		}
 		if (entry.Data != Singleton<PlayerInfoScript>.Instance.SaveData.SelectedCardBack)
 		{
 			Singleton<PlayerInfoScript>.Instance.SaveData.SelectedCardBack = entry.Data;
 			RefreshCardBacks(false);
 		}
+	}
+
+	private void ConfirmCardBackPurchase()
+	{
+		mWaitForUserAction = true;
+		mUserActionProceed = NextAction.WAITING;
+		Singleton<BusyIconPanelController>.Instance.Show();
+		mNextFunction = CardBackPurchaseExecute;
+		Singleton<PlayerInfoScript>.Instance.SaveData.ConsumeHardCurrency2(mBuyingCardBack.BuyCost, "card back purchase", UserActionCallback);
+	}
+
+	private void CardBackPurchaseExecute()
+	{
+		PlayerSaveData saveData = Singleton<PlayerInfoScript>.Instance.SaveData;
+		saveData.UnlockedCardBacks.Add(mBuyingCardBack);
+		saveData.SelectedCardBack = mBuyingCardBack;
+		Singleton<PlayerInfoScript>.Instance.Save();
+		RefreshCardBacks(false);
 	}
 
 	private void RefreshHeroSkins()

@@ -1260,7 +1260,10 @@ public class MultiplayerMessageHandler : Singleton<MultiplayerMessageHandler>
 
 	public void SendEndTurn()
 	{
-		SendMessage(MessageTypeEnum.EndTurn);
+		// Effects at the start of the next turn (Berserk) use the shared random numbers, so both players need the same seed.
+		Dictionary<string, object> dictionary = new Dictionary<string, object>();
+		dictionary.Add("Seed", KFFRandom.Seed);
+		SendMessage(MessageTypeEnum.EndTurn, dictionary);
 	}
 
 	private void ReceiveEndTurn(Dictionary<string, object> jsonDict)
@@ -1268,6 +1271,11 @@ public class MultiplayerMessageHandler : Singleton<MultiplayerMessageHandler>
 		QueuedAction queuedAction = new QueuedAction();
 		queuedAction.Decision = new AIDecision();
 		queuedAction.Decision.EndTurn = true;
+		object value;
+		if (jsonDict.TryGetValue("Seed", out value))
+		{
+			queuedAction.Decision.Seed = Convert.ToInt32(value);
+		}
 		mQueuedActions.Add(queuedAction);
 	}
 

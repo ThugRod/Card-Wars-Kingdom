@@ -21,6 +21,18 @@ public class TFUtils
 
 	public static string FacebookID;
 
+	/// The name the server ties a profile to.
+	public static string DeviceNameHeader
+	{
+		get
+		{
+			return UnityEngine.Networking.UnityWebRequest.EscapeURL(string.IsNullOrEmpty(DeviceName) ? SystemInfo.deviceName : DeviceName).Replace("+", "%20");
+		}
+	}
+
+	/// Private to this install. It lets the server keep a profile usable after the phone is renamed.
+	public static string DeviceKey { get; private set; }
+
 	private static HashAlgorithm hash;
 
 	private static DateTime lastServerTimeUpdate = new DateTime(0L);
@@ -41,6 +53,13 @@ public class TFUtils
 	{
 		DeviceID = Guid.NewGuid().ToString().Replace("-", string.Empty);
 		DeviceName = SystemInfo.deviceName;
+		DeviceKey = PlayerPrefs.GetString("deviceKey");
+		if (DeviceKey.Length == 0)
+		{
+			DeviceKey = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
+			PlayerPrefs.SetString("deviceKey", DeviceKey);
+			PlayerPrefs.Save();
+		}
 		FacebookID = ((fbid != null) ? fbid : DeviceID);
         UnityEngine.Debug.Log("This device is:" + DeviceID + " / Player ID is:" + FacebookID);
 		AmazonDevice = false;

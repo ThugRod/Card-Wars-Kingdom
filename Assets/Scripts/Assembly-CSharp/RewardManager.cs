@@ -51,6 +51,13 @@ public class RewardManager
 
 	private static RedeemCodeCallback mRedeemCodeCallback;
 
+	/// The first two Arena battles always give a rank, which opens the Tree Fort and then the Treasure Cave.
+	private static bool IsRankUpQuest(int rank)
+	{
+		int questId = mCurrentQuest.GetIntQuestId();
+		return mCurrentQuest.League.QuestLine == QuestLineEnum.Main && questId >= 1 && questId <= 2 && rank <= questId;
+	}
+
 	public static void Init(QuestData questData, Loadout enemyLoadout)
 	{
 		mCurrentQuest = questData;
@@ -331,7 +338,7 @@ public class RewardManager
 		{
 			num2 = (int)((float)num2 * 1.5f);
 		}
-		if (Singleton<TutorialController>.Instance.IsFTUETutorialActive())
+		if (IsRankUpQuest(mCurrentLevel))
 		{
 			int mRemainingXPToLevelUp = Singleton<PlayerInfoScript>.Instance.RankXpLevelData.mRemainingXPToLevelUp;
 			if (num2 < mRemainingXPToLevelUp)

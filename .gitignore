@@ -84,3 +84,9 @@ crashlytics-build.properties
 
 # Built Visual Studio Code Extensions
 *.vsix
+
+# Server files and schedules stay off GitHub
+/ServerDrafts/
+
+# Personal notes
+/Private/

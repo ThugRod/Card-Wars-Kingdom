@@ -72,6 +72,13 @@ public class MailPrefabScript : UIStreamingGridListItem
 		{
 			if (!Mail.Rewarded)
 			{
+				Mail.Opened = true;
+				Mail.Rewarded = true;
+				if (!string.IsNullOrEmpty(Mail.ID) && string.IsNullOrEmpty(Mail.Repeatable))
+				{
+					// Never hand out the same one-time gift again
+					instance.SaveData.DeleteMail(Mail.ID);
+				}
 				if (Mail.SoftQuantity > 0)
 				{
 					instance.SaveData.SoftCurrency += Mail.SoftQuantity;
@@ -88,9 +95,10 @@ public class MailPrefabScript : UIStreamingGridListItem
 				}
 				if (Mail.HardQuantity > 0)
 				{
-					Singleton<PlayerInfoScript>.Instance.AddHardCurrency2(0, Mail.HardQuantity, "mail", -1, string.Empty);
 					num = Mail.HardQuantity;
-					rewardedCurrencyTotal = instance.SaveData.HardCurrency;
+					rewardedCurrencyTotal = instance.SaveData.HardCurrency + num;
+					// The gift is saved together with its gems, once the server has added them
+					instance.AddHardCurrency2(0, Mail.HardQuantity, "mail", -1, string.Empty);
 					rewardedCurrencySprite = "Icon_Currency_Hard";
 				}
 				if (Mail.XPMaterialID != null && Mail.XPMaterialQuantity > 0)
@@ -114,9 +122,10 @@ public class MailPrefabScript : UIStreamingGridListItem
 						rewardedItem = Singleton<PlayerInfoScript>.Instance.SaveData.AddCreature(creatureItem);
 					}
 				}
-				Mail.Opened = true;
-				Mail.Rewarded = true;
-				instance.Save();
+				if (Mail.HardQuantity == 0)
+				{
+					instance.Save();
+				}
 				RefreshOverlay();
 			}
 			Singleton<MailController>.Instance.ShowMailPreview(Mail.MailTitle, Mail.MailBody, num, rewardedCurrencyTotal, rewardedCurrencySprite, rewardedItem, num2, DeleteMail);

@@ -14,10 +14,33 @@ public class StoreHeroPrefab : UIStreamingGridListItem
 
 	public LeaderData Leader { get; set; }
 
+	public CardBackData CardBack { get; private set; }
+
+	private int mImageWidth;
+
 	public override void Populate(object dataObj)
 	{
 		Leader = dataObj as LeaderData;
-		if (Leader != null)
+		CardBack = dataObj as CardBackData;
+		if (LeaderImage != null)
+		{
+			if (mImageWidth == 0)
+			{
+				mImageWidth = LeaderImage.width;
+			}
+			LeaderImage.width = (CardBack == null) ? mImageWidth : StoreScreenController.CardBackWidth(LeaderImage.height);
+		}
+		if (CardBack != null)
+		{
+			bool flag = Singleton<StoreScreenController>.Instance.IsCardBackHighlighted(CardBack);
+			LeaderImage.StreamingInTexture = null;
+			LeaderImage.ReplaceTexture(CardBack.TextureUI);
+			Highlight.SetActive(flag);
+			NormalFrame.SetActive(!flag);
+			LockedObject.SetActive(false);
+			OwnedObject.SetActive(CardBack.Owned);
+		}
+		else if (Leader != null)
 		{
 			Singleton<SLOTResourceManager>.Instance.QueueUITextureLoad(Leader.PortraitTexture, "FTUEBundle", "UI/UI/LoadingPlaceholder", LeaderImage);
 			if (Leader.SkinParentLeader != null)
@@ -98,7 +121,11 @@ public class StoreHeroPrefab : UIStreamingGridListItem
 
 	private void OnClick()
 	{
-		if (Leader != null)
+		if (CardBack != null)
+		{
+			Singleton<StoreScreenController>.Instance.OnCardBackClicked(CardBack);
+		}
+		else if (Leader != null)
 		{
 			if (Leader.SkinParentLeader != null)
 			{

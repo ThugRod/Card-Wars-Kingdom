@@ -551,7 +551,6 @@ public class SLOTAudioManager : Singleton<SLOTAudioManager>
 		{
 			switch (leader.VO)
 			{
-				case "PeppermintButler":
 				case "IceKing":
 				case "Lemongrab":
 				case "LumpySpacePrincess":
@@ -570,13 +569,15 @@ public class SLOTAudioManager : Singleton<SLOTAudioManager>
 				case "BMO":
 					PlayRandomSound(text, 4, false, AudioType.VO);
 					break;
+				default:
+					PlayNumberedVO(text);
+					break;
 			}
 		}
 		else if (voEvent == VOEvent.P2Intro)
 		{
 			switch (leader.VO)
 			{
-				case "PeppermintButler":
 				case "IceKing":
 				case "Finn":
 				case "LumpySpacePrincess":
@@ -594,8 +595,8 @@ public class SLOTAudioManager : Singleton<SLOTAudioManager>
 				case "FlamePrincess":
 					PlayRandomSound(text, 7, false, AudioType.VO);
 					break;
-				case "GrandPrixe":
-					PlayRandomSound(text, 1, false, AudioType.VO);
+				default:
+					PlayNumberedVO(text);
 					break;
 			}
 		}
@@ -603,7 +604,6 @@ public class SLOTAudioManager : Singleton<SLOTAudioManager>
 		{
 			switch (leader.VO)
 			{
-				case "PeppermintButler":
 				case "Finn":
 				case "PrincessBubblegum":
 					PlayRandomSound(text, 11, false, AudioType.VO);
@@ -628,13 +628,15 @@ public class SLOTAudioManager : Singleton<SLOTAudioManager>
 				case "BMO":
 					PlayRandomSound(text, 1, false, AudioType.VO);
 					break;
+				default:
+					PlayNumberedVO(text);
+					break;
 			}
 		}
 		else if (voEvent == VOEvent.PlayCard)
 		{
 			switch (leader.VO)
 			{
-				case "PeppermintButler":
 				case "FlamePrincess":
 				case "LumpySpacePrincess":
 				case "PrincessBubblegum":
@@ -657,14 +659,36 @@ public class SLOTAudioManager : Singleton<SLOTAudioManager>
 				case "Finn":
 					PlayRandomSound(text, 11, false, AudioType.VO);
 					break;
+				default:
+					PlayNumberedVO(text);
+					break;
 			}
 		}
 		else
 		{
-			Debug.LogWarning("VO not specified for " + text +". Trying to play it anyways.");
-			PlayRandomSound(text, 5, false, AudioType.VO);
+			PlayNumberedVO(text);
 		}
 		mCurrentVoEventCooldowns[(int)voEvent] = mVoEventCooldowns[(int)voEvent];
+	}
+
+	// Picks from the lines a hero really has (_1, _2, ...). Some heroes have gaps in their numbering, and some have no recordings yet.
+	private void PlayNumberedVO(string path)
+	{
+		List<int> numbers = new List<int>();
+		for (int i = 1; i <= 12; i++)
+		{
+			numbers.Add(i);
+		}
+		while (numbers.Count > 0)
+		{
+			int pick = UnityEngine.Random.Range(0, numbers.Count);
+			if (Resources.Load<AudioClip>(path + numbers[pick]) != null)
+			{
+				PlaySound(path + numbers[pick], false, AudioType.VO);
+				return;
+			}
+			numbers.RemoveAt(pick);
+		}
 	}
 
 	public void SetVOEventCooldown(VOEvent voEvent)

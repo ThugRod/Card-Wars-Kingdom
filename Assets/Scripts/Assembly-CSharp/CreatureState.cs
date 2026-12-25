@@ -641,6 +641,7 @@ public class CreatureState
 		Damage = 0;
 		DrawIndex = 0;
 		AttackCount = 0;
+		DragAttacksThisTurn = 0;
 		DamageDealt = 0;
 		TotalWeight = 0;
 		STR = 0f;

@@ -590,8 +590,16 @@ public class SessionManager : Singleton<SessionManager>
 		if (State == States.LOADING && IsSaveDone())
 		{
 			PlayerInfoScript.Load();
-			State = States.SYNCING;
-			Singleton<PlayerInfoScript>.Instance.User_Sync(true);
+			if (ProfileRestore.LoadFailed)
+			{
+				// stop before anything is saved; ConnectScreenController offers to try again
+				State = States.WAITING_FOR_USERID;
+			}
+			else
+			{
+				State = States.SYNCING;
+				Singleton<PlayerInfoScript>.Instance.User_Sync(true);
+			}
 		}
 		if (State == States.SYNCING && Singleton<PlayerInfoScript>.Instance.ServerSyncDone)
 		{

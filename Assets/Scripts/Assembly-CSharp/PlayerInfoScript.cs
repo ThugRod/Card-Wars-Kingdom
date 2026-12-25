@@ -257,6 +257,14 @@ public class PlayerInfoScript : Singleton<PlayerInfoScript>
 		return null;
 	}
 
+	/// No profile is stored on this install yet (see ProfileRestore.ChooseProfile).
+	public bool NeedsProfileChoice { get; private set; }
+
+	public void ProfileChosen()
+	{
+		NeedsProfileChoice = false;
+	}
+
 	private void InitSaveData()
 	{
 		SaveData = new PlayerSaveData();
@@ -266,8 +274,9 @@ public class PlayerInfoScript : Singleton<PlayerInfoScript>
 		SaveData.PlayerName = LoadPlayerName();
 		if (string.IsNullOrEmpty(SaveData.PlayerName))
 		{
+			// not saved until the player has chosen between this new ID and an existing profile
 			SaveData.PlayerName = Guid.NewGuid().ToString();
-			SavePlayerName();
+			NeedsProfileChoice = true;
 		}
 		LoginAttempted = false;
 		IsInitialized = false;
@@ -321,12 +330,13 @@ public class PlayerInfoScript : Singleton<PlayerInfoScript>
 			if (whichType == ServerCallType.SYNC)
 			{
 				syncDone = true;
+				SaveLocal();
 			}
 			else
 			{
 				Singleton<StoreScreenController>.Instance.TriggerHardCurrencyGainTick();
+				Save();
 			}
-			SaveLocal();
 		}
 		else if (inServerCall == ServerCall.ERROR)
 		{
@@ -2163,7 +2173,25 @@ public class PlayerInfoScript : Singleton<PlayerInfoScript>
 		{
 			flag = false;
 		}
-		if (flag)
+		if (ProfileRestore.Pending)
+		{
+			// this profile exists on the server, so never replace it with a blank one
+			try
+			{
+				if (!flag || string.IsNullOrEmpty(json))
+				{
+					throw new Exception("The profile didn't download");
+				}
+				Singleton<PlayerInfoScript>.Instance.Deserialize(json);
+			}
+			catch (Exception ex)
+			{
+				Debug.LogError("Restoring the profile failed: " + ex);
+				ProfileRestore.ReportLoadFailed();
+				return;
+			}
+		}
+		else if (flag)
 		{
 			//if the game fails to deserialize than just make a new save
 			try

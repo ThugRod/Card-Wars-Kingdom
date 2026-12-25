@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 public class GrantLandCornToRandomTeamOnDied : OnDied
 {
@@ -13,7 +12,7 @@ public class GrantLandCornToRandomTeamOnDied : OnDied
 			{
 				break;
 			}
-			int index = Random.Range(0, list.Count);
+			int index = KFFRandom.RandomIndex(list.Count);
 			ApplyStatus(list[index].Creature, StatusEnum.LandCorn, 1f);
 			list.RemoveAt(index);
 			result = true;

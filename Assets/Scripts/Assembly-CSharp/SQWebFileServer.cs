@@ -321,7 +321,11 @@ public void SaveGameData(string gameData, FileCallbackHandler callback, object u
     WebHeaderCollection webHeaderCollection = new WebHeaderCollection();
     SetDefaultHeaders(webHeaderCollection);
     webHeaderCollection.Add(HttpRequestHeader.ContentType, "application/octet-stream");
-    webHeaderCollection.Add("x-nick-description", WWW.EscapeURL(TFUtils.DeviceName).Replace("+", "%20"));
+    webHeaderCollection.Add("x-nick-description", TFUtils.DeviceNameHeader);
+    if (TFUtils.DeviceKey != null)
+    {
+        webHeaderCollection.Add("x-device-key", TFUtils.DeviceKey);
+    }
     string eTag = ReadETag();
     if (eTag != null)
     {

@@ -1371,7 +1371,7 @@ public class DWGameMessageHandler : Singleton<DWGameMessageHandler>
 			animator.SetTrigger("Attack");
 			if (creatureData.SmashSound != string.Empty)
 			{
-				Singleton<SLOTAudioManager>.Instance.PlaySound(creatureData.SmashSound);
+				Singleton<SLOTAudioManager>.Instance.PlaySound("creature/" + creatureData.SmashSound);
 			}
 			float trailFrameDelay = creatureData.WeaponTrailStartTime;
 			yield return new WaitForSeconds(trailFrameDelay);

@@ -75,6 +75,8 @@ public class SimplePopupController : Singleton<SimplePopupController>
 
 	private PopupPriority mCurrentPriority;
 
+	private int mDefaultInputLimit = -1;
+
 	private void Awake()
 	{
 		if (DetachedSingleton<SceneFlowManager>.Instance.InBattleScene())
@@ -158,6 +160,7 @@ public class SimplePopupController : Singleton<SimplePopupController>
 		if (priority > mCurrentPriority)
 		{
 			mCurrentPriority = priority;
+			ResetInputLimit();
 			mYesCallback = callback;
 			mNoCallback = cancelCallback;
 			mCloseCallback = cancelCallback;
@@ -178,11 +181,33 @@ public class SimplePopupController : Singleton<SimplePopupController>
 		}
 	}
 
+	/// Input with its own length limit and starting text. The other input popups go back to the scene's limit.
+	public void ShowInput(string title, string startText, int maxLength, PopupButtonCallback callback, PopupButtonCallback cancelCallback)
+	{
+		ShowInput(title, callback, cancelCallback);
+		InputObject.characterLimit = maxLength;
+		InputObject.value = startText;
+	}
+
+	private void ResetInputLimit()
+	{
+		if (mDefaultInputLimit == -1)
+		{
+			mDefaultInputLimit = InputObject.characterLimit;
+		}
+		if (InputObject.characterLimit != mDefaultInputLimit)
+		{
+			InputObject.characterLimit = mDefaultInputLimit;
+			InputObject.value = string.Empty;
+		}
+	}
+
 	public void ShowInputNoCancel(string title, PopupButtonCallback callback = null, PopupPriority priority = PopupPriority.Normal)
 	{
 		if (priority > mCurrentPriority)
 		{
 			mCurrentPriority = priority;
+			ResetInputLimit();
 			mYesCallback = callback;
 			mCloseCallback = null;
 			mCanCloseFromBackButton = false;

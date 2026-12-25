@@ -105,7 +105,7 @@ public class BattleResultsFailController : Singleton<BattleResultsFailController
 		}
 		if (!Singleton<TutorialController>.Instance.IsBlockComplete("Revive") && !Singleton<TutorialController>.Instance.IsAnyTutorialActive())
 		{
-			Singleton<TutorialController>.Instance.StartTutorialBlock("Revive");
+			Singleton<TutorialController>.Instance.GiveFirstRevive();
 		}
 		ShowTween.Play();
 		Populate();

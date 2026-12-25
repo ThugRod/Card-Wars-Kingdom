@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Multiplayer;
 using UnityEngine;
@@ -120,6 +121,36 @@ public class TownSettingsController : Singleton<TownSettingsController>
         {
             GUIUtility.systemCopyBuffer = PlayerID.text;
             Debug.Log("User ID Copied to Clipboard: " + PlayerID.text);
+            Singleton<SimplePopupController>.Instance.ShowPrompt("User ID Copied", "Your User ID brings this profile to a new install, so keep it private. Tap Switch to play another profile here.", ConfirmSwitchProfile, null, "Switch", KFFLocalization.Get("!!OK"));
+        }
+    }
+
+    private void ConfirmSwitchProfile()
+    {
+        StartCoroutine(SwitchProfile());
+    }
+
+    private IEnumerator SwitchProfile()
+    {
+        bool open = true;
+        bool confirmed = false;
+        yield return null;
+        Singleton<SimplePopupController>.Instance.ShowPrompt("Switch Profile", "Without its User ID you can't return to this profile. Have you saved the ID you just copied?", delegate
+        {
+            confirmed = true;
+            open = false;
+        }, delegate
+        {
+            open = false;
+        });
+        while (open)
+        {
+            yield return null;
+        }
+        yield return null;
+        if (confirmed)
+        {
+            yield return StartCoroutine(ProfileRestore.EnterID(ProfileRestore.Reload));
         }
     }
 

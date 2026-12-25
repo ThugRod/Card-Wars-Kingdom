@@ -35,7 +35,7 @@ public class CardBackListEntry : UIStreamingGridListItem
 		{
 			if (LockedObj != null)
 			{
-				LockedObj.SetActive(false);
+				LockedObj.SetActive(!Data.Owned);
 			}
 			if (Shadow != null)
 			{

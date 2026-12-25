@@ -305,6 +305,20 @@ public class TownController : Singleton<TownController>
 		return mIntroState == IntroState.BuildingUnlocks || mIntroState == IntroState.TutorialTriggers;
 	}
 
+	private IEnumerator PlayerSetup()
+	{
+		yield return StartCoroutine(Singleton<TutorialController>.Instance.SetUpPlayer());
+		if (mOnlyLevelUpIntro)
+		{
+			mOnlyLevelUpIntro = false;
+			SetIntroState(IntroState.Done);
+		}
+		else
+		{
+			AdvanceIntroState();
+		}
+	}
+
 	private void SetIntroState(IntroState state)
 	{
 		mIntroState = state;
@@ -328,19 +342,7 @@ public class TownController : Singleton<TownController>
 		}
 		else if (mIntroState == IntroState.TutorialTriggers)
 		{
-			if (Singleton<TutorialController>.Instance.CheckTutorialTriggers())
-			{
-				SetIntroState(IntroState.GoToReturnLocation);
-			}
-			else if (mOnlyLevelUpIntro)
-			{
-				SetIntroState(IntroState.Done);
-				mOnlyLevelUpIntro = false;
-			}
-			else
-			{
-				AdvanceIntroState();
-			}
+			StartCoroutine(PlayerSetup());
 		}
 		else if (mIntroState == IntroState.Calendar)
 		{

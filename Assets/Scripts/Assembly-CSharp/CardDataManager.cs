@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 
 public class CardDataManager : DataManager<CardData>
@@ -21,5 +22,10 @@ public class CardDataManager : DataManager<CardData>
 	{
 		base.FilePath = path;
 		AddDependency(StatusDataManager.Instance);
+	}
+
+	protected override void ParseRows(List<object> jlist)
+	{
+		base.ParseRows(BundledData.Merge(jlist, "db_ActionCards"));
 	}
 }

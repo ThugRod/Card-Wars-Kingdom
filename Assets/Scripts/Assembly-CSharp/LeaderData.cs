@@ -361,7 +361,7 @@ public class LeaderData : ILoadableData
     	_Playable = TFUtils.LoadBool(dict, "Playable", false);
     	_BuyCost = TFUtils.LoadInt(dict, "BuyCost", 0);
     	_APThreshold = TFUtils.LoadInt(dict, "APThreshold", 100);
-    	BuyableSkin = TFUtils.LoadBool(dict, "BuyableSkin", false);
+    	BuyableSkin = TFUtils.LoadBool(dict, "BuyableSkin", false) || TFUtils.LoadInt(dict, "SkinBuyCost", 0) > 0;
     	SkinBuyCost = TFUtils.LoadInt(dict, "SkinBuyCost", 0);
     	VO = TFUtils.LoadString(dict, "VO", null);
     	VSScreenBackground = "UI/Textures/PlayerBackdrops/" + TFUtils.LoadString(dict, "VSScreenBackground", string.Empty);
@@ -401,6 +401,14 @@ public class LeaderData : ILoadableData
         	{
             	SkinParentLeader = data;
             	data.AlternateSkins.Add(this);
+            	// An outfit without cards of its own plays its hero's cards.
+            	for (int k = 0; k < 5; k++)
+            	{
+                	if (_ActionCards[k] == null)
+                	{
+                    	_ActionCards[k] = data._ActionCards[k];
+                	}
+            	}
         	}
     	}
     	int num = 1;
@@ -427,6 +435,11 @@ public class LeaderData : ILoadableData
         	startEndDate.EndDate = DateTime.ParseExact(text4, "M/d/yyyy", CultureInfo.InvariantCulture);
         	AvailableDates.Add(startEndDate);
         	num++;
+    	}
+    	// Once a hero's last limited sale is over it stays in the store, so it can always be unlocked.
+    	if (_Playable && AvailableDates != null && AvailableDates.TrueForAll((StartEndDate d) => d.EndDate.AddDays(1.0) < TFUtils.ServerTime))
+    	{
+        	AlwaysAvailable = true;
     	}
 	}
 

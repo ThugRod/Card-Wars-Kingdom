@@ -211,7 +211,8 @@ public class TBPvPManager : Singleton<TBPvPManager>
 		{
 			text3 += UnrankedMatch;
 		}
-		return text3;
+		// Battles only stay in sync when both players run the same build, so only matching app versions can meet.
+		return text3 + "_" + Application.version;
 	}
 
 	public void Disconnect()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class ConnectScreenController : MonoBehaviour
@@ -140,8 +141,14 @@ public class ConnectScreenController : MonoBehaviour
 		}
 		if (!mPlayerInfoLoading)
 		{
-			Singleton<PlayerInfoScript>.Instance.Login();
 			mPlayerInfoLoading = true;
+			StartCoroutine(StartLogin());
+		}
+		if (ProfileRestore.LoadFailed)
+		{
+			IsComplete = true;
+			ShowRestoreProblem("Your profile couldn't be loaded. Nothing has been changed on the server.");
+			return;
 		}
 		if (!Singleton<PlayerInfoScript>.Instance.IsReady())
 		{
@@ -165,6 +172,86 @@ public class ConnectScreenController : MonoBehaviour
 			return;
 		}
 		IsComplete = true;
+		if (ProfileRestore.Pending)
+		{
+			// the server only accepts saves from the device a profile is tied to, so find out before the player starts
+			Singleton<PlayerInfoScript>.Instance.Save(OnRestoredProfileSaved);
+			return;
+		}
+		Enter();
+	}
+
+	private IEnumerator StartLogin()
+	{
+		PlayerInfoScript player = Singleton<PlayerInfoScript>.Instance;
+		if (player.NeedsProfileChoice)
+		{
+			yield return StartCoroutine(ProfileRestore.ChooseProfile());
+			player.ProfileChosen();
+		}
+		player.Login();
+	}
+
+	private void OnRestoredProfileSaved(bool success)
+	{
+		if (success)
+		{
+			ProfileRestore.Complete();
+			Enter();
+		}
+		else
+		{
+			StartCoroutine(MoveProfileHere());
+		}
+	}
+
+	/// The save was refused, most likely because the profile is tied to the player's earlier device.
+	private IEnumerator MoveProfileHere()
+	{
+		string answer = string.Empty;
+		yield return ProfileRestore.RequestMove(delegate(string result)
+		{
+			answer = result;
+		});
+		if (answer == "ok")
+		{
+			Singleton<PlayerInfoScript>.Instance.Save(delegate(bool success)
+			{
+				if (success)
+				{
+					OnRestoredProfileSaved(true);
+				}
+				else
+				{
+					ShowRestoreProblem("Your profile couldn't be saved. Check your connection and try again.");
+				}
+			});
+		}
+		else if (answer == "waiting")
+		{
+			ShowRestoreProblem("This profile is tied to another device, so the team needs to approve the move. Open a ticket in the Card Wars Kingdom Discord with your User ID, then tap Try Again once it's approved.");
+		}
+		else
+		{
+			ShowRestoreProblem("Your profile can't be saved from this device. Check your connection and try again. If this keeps happening, open a ticket in the Card Wars Kingdom Discord with your User ID.");
+		}
+	}
+
+	private void ShowRestoreProblem(string message)
+	{
+		if (HideBusy != null)
+		{
+			HideBusy.Play();
+		}
+		Singleton<SimplePopupController>.Instance.ShowPrompt("User ID", message, ProfileRestore.Reload, delegate
+		{
+			ProfileRestore.Abandon();
+			ProfileRestore.Reload();
+		}, "Try Again", "Go Back");
+	}
+
+	private void Enter()
+	{
 		if (HideBusy != null)
 		{
 			HideBusy.Play();
@@ -187,13 +274,11 @@ public class ConnectScreenController : MonoBehaviour
 	{
 		if (!Singleton<TutorialController>.Instance.IsBlockComplete("IntroBattle"))
 		{
+			// brand new profile
 			Singleton<KFFSocialManager>.Instance.ReportAchievement(KFFSocialManager.AchievementIDs.DW_NEWGAME);
-			Singleton<TutorialController>.Instance.LoadInitialTutorialQuest();
 			Singleton<PlayerInfoScript>.Instance.SaveData.SetInstalledDate(SessionManager.Instance.theSession.ThePlayer.InstalledDate);
 		}
-		else
-		{
-			DetachedSingleton<SceneFlowManager>.Instance.LoadFrontEndScene();
-		}
+		Singleton<TutorialController>.Instance.RetireTutorials();
+		DetachedSingleton<SceneFlowManager>.Instance.LoadFrontEndScene();
 	}
 }

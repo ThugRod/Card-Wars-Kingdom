@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class RemoveNegEffToRandomTeamOnTurnStart : OnStartTurn
 {
 	public override bool OnEnable()
@@ -17,7 +15,7 @@ public class RemoveNegEffToRandomTeamOnTurnStart : OnStartTurn
 		}
 		if (num > 0)
 		{
-			int num2 = Random.Range(0, num - 1);
+			int num2 = KFFRandom.RandomIndex(num);
 			ApplyStatus(array[num2].Creature, StatusEnum.RemoveStatus, base.Val1, StatusRemovalData.RemoveRandomDebuffs());
 			result = true;
 		}
